@@ -1,0 +1,15 @@
+onnxruntime 
+insightface 
+numpy 
+pillow 
+python-multipart 
+websockets
+fastapi
+uvicorn[standard] 
+opencv-python 
+mediapipe
+fastapi
+ultralytics
+mediapipe
+dlib-19.22.99-cp310-cp310-win_amd64.whl
+face_recognition

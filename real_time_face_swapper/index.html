@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Access Control System</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --dark-color: #2c3e50;
+            --light-color: #ecf0f1;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .video-container {
+            flex: 1 1 70%;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        #videoCanvas {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .controls-container {
+            flex: 1 1 25%;
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        .control-group h3 {
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .toggle {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+            margin-right: 10px;
+        }
+        
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--secondary-color);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .status-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .status-group {
+            margin-bottom: 15px;
+        }
+        
+        .status-group h3 {
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .status-item:last-child {
+            border-bottom: none;
+        }
+        
+        .status-value {
+            font-weight: bold;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: var(--secondary-color);
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transform: translateX(120%);
+            transition: transform 0.3s ease-out;
+            z-index: 1000;
+        }
+        
+        .notification.warning {
+            background-color: var(--warning-color);
+        }
+        
+        .notification.danger {
+            background-color: var(--danger-color);
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .warning-banner {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(231, 76, 60, 0.8);
+            color: white;
+            padding: 10px;
+            text-align: center;
+            display: none;
+            z-index: 50;
+        }
+        
+        .warning-banner.show {
+            display: block;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+        
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+        
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .nav-links {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+            font-weight: bold;
+        }
+        
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .video-container, .controls-container {
+                flex: 1 1 100%;
+            }
+            
+            .nav-links {
+                position: static;
+                text-align: center;
+                margin-top: 15px;
+            }
+            
+            .nav-links a {
+                margin: 0 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Smart Access Control System</h1>
+            <p class="subtitle">Powered by YOLO and Face Recognition</p>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/dashboard">Dashboard</a>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="video-container">
+                <canvas id="videoCanvas"></canvas>
+                <div class="warning-banner" id="warningBanner">
+                    Multiple faces detected. Only authorized user will be processed.
+                </div>
+                <div class="loading-overlay" id="loadingOverlay">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+            
+            <div class="controls-container">
+                <div class="control-group">
+                    <h3>Connection Controls</h3>
+                    <button id="startBtn" class="btn btn-success">Start</button>
+                    <button id="stopBtn" class="btn btn-danger" disabled>Stop</button>
+                </div>
+                
+                <div class="control-group">
+                    <h3>Detection Settings</h3>
+                    <div class="toggle-container">
+                        <label class="toggle">
+                            <input type="checkbox" id="faceToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <span>Face Detection</span>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>Access Control</h3>
+                    <button id="registerBtn" class="btn btn-warning">Register New User</button>
+                    <button id="verifyBtn" class="btn btn-success" disabled>Verify Access</button>
+                </div>
+                
+                <div class="control-group">
+                    <h3>System Status</h3>
+                    <div class="status-item">
+                        <span>FPS:</span>
+                        <span class="status-value" id="fpsValue">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-container">
+            <div class="status-group">
+                <h3>Detection Results</h3>
+                <div class="status-item">
+                    <span>Faces Detected:</span>
+                    <span class="status-value" id="faceCount">0</span>
+                </div>
+                <div class="status-item" id="accessStatusContainer" style="display: none;">
+                    <span>Access Status:</span>
+                    <span class="status-value" id="accessStatus">None</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Registration Modal -->
+    <div id="registrationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Register New User</h2>
+                <span class="close" id="closeRegistrationModal">&times;</span>
+            </div>
+            <form id="registrationForm">
+                <div class="form-group">
+                    <label for="name">Full Name:</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="contactNumber">Contact Number:</label>
+                    <input type="text" id="contactNumber" name="contact_number">
+                </div>
+                <div class="form-group">
+                    <label for="uniqueId">Unique ID:</label>
+                    <input type="text" id="uniqueId" name="unique_id" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" id="cancelRegistration">Cancel</button>
+                    <button type="submit" class="btn btn-success">Register</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Verification Modal -->
+    <div id="verificationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Verify Access</h2>
+                <span class="close" id="closeVerificationModal">&times;</span>
+            </div>
+            <form id="verificationForm">
+                <div class="form-group">
+                    <label for="verifyUniqueId">Enter Your Unique ID:</label>
+                    <input type="text" id="verifyUniqueId" name="unique_id" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" id="cancelVerification">Cancel</button>
+                    <button type="submit" class="btn btn-success">Verify</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const registerBtn = document.getElementById('registerBtn');
+            const verifyBtn = document.getElementById('verifyBtn');
+            const faceToggle = document.getElementById('faceToggle');
+            const videoCanvas = document.getElementById('videoCanvas');
+            const ctx = videoCanvas.getContext('2d');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const notification = document.getElementById('notification');
+            const warningBanner = document.getElementById('warningBanner');
+            
+            // Status elements
+            const fpsValue = document.getElementById('fpsValue');
+            const faceCount = document.getElementById('faceCount');
+            const accessStatusContainer = document.getElementById('accessStatusContainer');
+            const accessStatus = document.getElementById('accessStatus');
+            
+            // Modal elements
+            const registrationModal = document.getElementById('registrationModal');
+            const verificationModal = document.getElementById('verificationModal');
+            const registrationForm = document.getElementById('registrationForm');
+            const verificationForm = document.getElementById('verificationForm');
+            const closeRegistrationModal = document.getElementById('closeRegistrationModal');
+            const closeVerificationModal = document.getElementById('closeVerificationModal');
+            const cancelRegistration = document.getElementById('cancelRegistration');
+            const cancelVerification = document.getElementById('cancelVerification');
+            
+            // WebSocket connection
+            let socket = null;
+            let isConnected = false;
+            let frameCount = 0;
+            let lastTime = performance.now();
+            let lastWarningTime = 0;
+            let registerMode = false;
+            let recognizedUser = null;
+            
+            // Show notification
+            function showNotification(message, type = 'success', duration = 3000) {
+                notification.textContent = message;
+                notification.className = 'notification show';
+                
+                if (type === 'warning') {
+                    notification.classList.add('warning');
+                } else if (type === 'danger') {
+                    notification.classList.add('danger');
+                }
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, duration);
+            }
+            
+            // Update UI status
+            function updateStatus(results) {
+                faceCount.textContent = results.faces.length;
+                
+                // Update access status
+                if (results.access) {
+                    accessStatusContainer.style.display = 'flex';
+                    accessStatus.textContent = results.access.message;
+                    
+                    if (results.access.status === 'recognized') {
+                        recognizedUser = results.access.user_id;
+                        verifyBtn.disabled = false;
+                    } else {
+                        recognizedUser = null;
+                        verifyBtn.disabled = true;
+                    }
+                } else {
+                    accessStatusContainer.style.display = 'none';
+                    recognizedUser = null;
+                    verifyBtn.disabled = true;
+                }
+                
+                // Handle multiple faces warning
+                if (results.warning) {
+                    const currentTime = Date.now();
+                    // Only show notification once per warning event
+                    if (currentTime - lastWarningTime > 5000) {
+                        showNotification(results.warning.message, 'warning', 5000);
+                        lastWarningTime = currentTime;
+                    }
+                    warningBanner.classList.add('show');
+                } else {
+                    warningBanner.classList.remove('show');
+                }
+                
+                // Handle registration status
+                if (results.registration) {
+                    if (results.registration.status === 'captured') {
+                        showNotification(results.registration.message, 'success', 3000);
+                        registrationModal.classList.add('show');
+                    }
+                }
+            }
+            
+            // Calculate FPS
+            function calculateFPS() {
+                frameCount++;
+                const currentTime = performance.now();
+                const elapsed = currentTime - lastTime;
+                
+                if (elapsed >= 1000) {
+                    const fps = Math.round((frameCount * 1000) / elapsed);
+                    fpsValue.textContent = fps;
+                    frameCount = 0;
+                    lastTime = currentTime;
+                }
+            }
+            
+            // Send settings to server
+            function sendSettings() {
+                if (isConnected && socket) {
+                    const settings = {
+                        detect_faces: faceToggle.checked,
+                        register_mode: registerMode
+                    };
+                    socket.send(JSON.stringify(settings));
+                }
+            }
+            
+            // Start connection
+            function startConnection() {
+                if (isConnected) return;
+                
+                loadingOverlay.style.display = 'flex';
+                
+                try {
+                    // Create WebSocket connection
+                    socket = new WebSocket(`ws://${window.location.host}/ws`);
+                    
+                    socket.onopen = function() {
+                        isConnected = true;
+                        startBtn.disabled = true;
+                        stopBtn.disabled = false;
+                        loadingOverlay.style.display = 'none';
+                        showNotification('Connection established');
+                        
+                        // Send initial settings
+                        sendSettings();
+                    };
+                    
+                    socket.onmessage = function(event) {
+                        const data = JSON.parse(event.data);
+                        
+                        // Draw the frame
+                        const img = new Image();
+                        img.onload = function() {
+                            // Set canvas dimensions to match image
+                            videoCanvas.width = img.width;
+                            videoCanvas.height = img.height;
+                            
+                            // Draw the image
+                            ctx.drawImage(img, 0, 0);
+                            
+                            // Update status
+                            updateStatus(data.results);
+                            
+                            // Calculate FPS
+                            calculateFPS();
+                        };
+                        img.src = `data:image/jpeg;base64,${data.frame}`;
+                    };
+                    
+                    socket.onclose = function() {
+                        isConnected = false;
+                        startBtn.disabled = false;
+                        stopBtn.disabled = true;
+                        showNotification('Connection closed');
+                        warningBanner.classList.remove('show');
+                    };
+                    
+                    socket.onerror = function(error) {
+                        console.error('WebSocket Error:', error);
+                        loadingOverlay.style.display = 'none';
+                        showNotification('Connection error', 'danger');
+                    };
+                } catch (error) {
+                    console.error('Error creating WebSocket:', error);
+                    loadingOverlay.style.display = 'none';
+                    showNotification('Failed to establish connection', 'danger');
+                }
+            }
+            
+            // Stop connection
+            function stopConnection() {
+                if (!isConnected || !socket) return;
+                
+                socket.close();
+                isConnected = false;
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                
+                // Clear canvas
+                ctx.clearRect(0, 0, videoCanvas.width, videoCanvas.height);
+                
+                // Reset status
+                fpsValue.textContent = '0';
+                faceCount.textContent = '0';
+                accessStatusContainer.style.display = 'none';
+                warningBanner.classList.remove('show');
+            }
+            
+            // Event listeners
+            startBtn.addEventListener('click', startConnection);
+            stopBtn.addEventListener('click', stopConnection);
+            
+            faceToggle.addEventListener('change', sendSettings);
+            
+            // Registration modal event listeners
+            registerBtn.addEventListener('click', function() {
+                registerMode = true;
+                sendSettings();
+                showNotification('Registration mode activated. Position face in front of camera.', 'warning', 5000);
+            });
+            
+            closeRegistrationModal.addEventListener('click', function() {
+                registrationModal.classList.remove('show');
+                registerMode = false;
+                sendSettings();
+            });
+            
+            cancelRegistration.addEventListener('click', function() {
+                registrationModal.classList.remove('show');
+                registerMode = false;
+                sendSettings();
+            });
+            
+            registrationForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(registrationForm);
+                
+                fetch('/register_user', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        // Try to parse as JSON first
+                        return response.text().then(text => {
+                            try {
+                                const data = JSON.parse(text);
+                                throw new Error(data.detail || 'Registration failed');
+                            } catch (e) {
+                                // If it's not valid JSON, use the text as error message
+                                throw new Error(text || 'Registration failed');
+                            }
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    showNotification(data.message, 'success', 3000);
+                    registrationModal.classList.remove('show');
+                    registrationForm.reset();
+                    registerMode = false;
+                    sendSettings();
+                })
+                .catch(error => {
+                    showNotification(error.message, 'danger', 5000);
+                });
+            });
+            
+            // Verification modal event listeners
+            verifyBtn.addEventListener('click', function() {
+                if (recognizedUser) {
+                    verificationModal.classList.add('show');
+                } else {
+                    showNotification('No recognized user to verify', 'warning', 3000);
+                }
+            });
+            
+            closeVerificationModal.addEventListener('click', function() {
+                verificationModal.classList.remove('show');
+            });
+            
+            cancelVerification.addEventListener('click', function() {
+                verificationModal.classList.remove('show');
+            });
+            
+            verificationForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(verificationForm);
+                
+                fetch('/verify_access', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        // Try to parse as JSON first
+                        return response.text().then(text => {
+                            try {
+                                const data = JSON.parse(text);
+                                throw new Error(data.detail || 'Verification failed');
+                            } catch (e) {
+                                // If it's not valid JSON, use the text as error message
+                                throw new Error(text || 'Verification failed');
+                            }
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    showNotification(data.message, 'success', 3000);
+                    verificationModal.classList.remove('show');
+                    verificationForm.reset();
+                })
+                .catch(error => {
+                    showNotification(error.message, 'danger', 5000);
+                });
+            });
+            
+            // Handle page unload
+            window.addEventListener('beforeunload', function() {
+                if (isConnected && socket) {
+                    socket.close();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
